@@ -1,0 +1,162 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:NewsApp.Models"
+             x:Class="NewsApp.MainPage"
+             BackgroundColor="White">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- CONTENU PRINCIPAL -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="15">
+
+                <!-- BARRE DE RECHERCHE TYPE FEEDLY -->
+                <Frame BackgroundColor="#F1F3F4" CornerRadius="12" Padding="5" HasShadow="False">
+                    <SearchBar x:Name="SearchBar"
+                               Placeholder="Rechercher dans les articles..."
+                               BackgroundColor="Transparent"
+                               FontSize="16"
+                               TextChanged="OnSearchTextChanged" />
+                </Frame>
+
+                <Label Text="{Binding NbResultats}"
+                       IsVisible="{Binding AfficherCompteur}"
+                       FontSize="12"
+                       TextColor="Black"
+                       HorizontalOptions="End" />
+
+                <!-- Bandeau hors ligne -->
+                <Label Text="📴 Hors ligne — données locales"
+                       IsVisible="{Binding EstFallback}"
+                       BackgroundColor="#FFF3CD" TextColor="#856404"
+                       HorizontalTextAlignment="Center" Padding="8" />
+
+                <!-- Indicateur de chargement -->
+                <ActivityIndicator IsRunning="{Binding EstEnChargement}"
+                                   IsVisible="{Binding EstEnChargement}"
+                                   Color="#1E88E5"
+                                   HorizontalOptions="Center" />
+
+                <!-- Entourer la CollectionView existante dans un RefreshView -->
+                <RefreshView IsRefreshing="{Binding EstEnChargement}"
+                             Refreshing="OnRefresh">
+
+                    <!-- Ta CollectionView existante ici — ItemsSource passe au binding -->
+                    <CollectionView x:Name="ArticleCollection"
+                                    ItemsSource="{Binding Articles}"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnSelectionChanged">
+
+                        <!-- Ton ItemTemplate existant — aucune modification requise -->
+
+                        <!-- ONGLET CATEGORIES SIMPLIFIÉ -->
+                        <CollectionView.Header>
+                            <HorizontalStackLayout Spacing="8">
+                                <Button Text="Politique" BackgroundColor="#E3F2FD" TextColor="#1E88E5"
+                                    CornerRadius="16" Padding="14,6" FontSize="14" Clicked="OnCategoryClicked" />
+                                <Button Text="Sport" BackgroundColor="#E8F5E9" TextColor="#43A047"
+                                    CornerRadius="16" Padding="14,6" FontSize="14" Clicked="OnCategoryClicked" />
+                                <Button Text="Cinéma" BackgroundColor="#FCE4EC" TextColor="#D81B60"
+                                    CornerRadius="16" Padding="14,6" FontSize="14" Clicked="OnCategoryClicked" />
+                                <Button Text="Technologie" BackgroundColor="#DBA4EA" TextColor="Indigo"
+                                    CornerRadius="16" Padding="14,6" FontSize="14" Clicked="OnCategoryClicked" />
+                            </HorizontalStackLayout>
+                        </CollectionView.Header>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="10"
+                                    ColumnDefinitions="*,100"
+                                    RowDefinitions="Auto,Auto,Auto">
+
+                                    <!-- Titre + Favori -->
+                                    <HorizontalStackLayout Grid.Column="0" Grid.Row="0"
+                                        Spacing="8"
+                                        VerticalOptions="Center">
+
+                                        <!-- Titre -->
+                                        <Label Text="{Binding Titre}"
+                                            FontAttributes="Bold"
+                                            FontSize="16"
+                                            TextColor="#111827"
+                                            LineBreakMode="TailTruncation"
+                                            MaxLines="2"
+                                            HorizontalOptions="Fill" />
+
+                                        <!-- Bouton Favori -->
+                                        <ImageButton WidthRequest="22"
+                                             HeightRequest="22"
+                                             BackgroundColor="Transparent"
+                                             Command="{Binding ToggleFavoriCommand}">
+
+                                            <ImageButton.Triggers>
+
+                                                <DataTrigger TargetType="ImageButton"
+                                                    Binding="{Binding EstFavori}"
+                                                    Value="True">
+                                                    <Setter Property="Source" Value="heartfilled.png" />
+                                                </DataTrigger>
+
+                                                <DataTrigger TargetType="ImageButton"
+                                                    Binding="{Binding EstFavori}"
+                                                    Value="False">
+                                                    <Setter Property="Source" Value="heart.png" />
+                                                </DataTrigger>
+
+                                            </ImageButton.Triggers>
+
+                                        </ImageButton>
+
+                                    </HorizontalStackLayout>
+
+
+                                    <!-- Description -->
+                                    <Label Grid.Column="0" Grid.Row="1"
+                                        Text="{Binding Description}"
+                                        FontSize="13"
+                                        TextColor="#6B7280"
+                                        LineBreakMode="TailTruncation"
+                                        MaxLines="2" />
+
+                                    <!-- Source + Date -->
+                                    <Label Grid.Column="0" Grid.Row="2"
+                                        Text="{Binding SourceEtDate}"
+                                        FontSize="11"
+                                        TextColor="#9CA3AF" />
+
+                                    <!-- Image à droite -->
+                                    <Frame Grid.Column="1" Grid.RowSpan="3"
+                                        CornerRadius="6"
+                                        Padding="0"
+                                        HasShadow="False"
+                                        BackgroundColor="#F3F4F6"
+                                        HeightRequest="70"
+                                        WidthRequest="90">
+                                        <Image Source="{Binding Image}"
+                                           Aspect="AspectFill"
+                                           HeightRequest="70"
+                                           WidthRequest="90" />
+                                    </Frame>
+
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                </RefreshView>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- BARRE DE NAVIGATION BAS DE PAGE -->
+        <Grid Grid.Row="2" BackgroundColor="White" Padding="10">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="100">
+                <ImageButton Source="home.png" WidthRequest="28" HeightRequest="28" Clicked="OnHomeClicked" />
+                <ImageButton Source="favoris.png" WidthRequest="28" HeightRequest="28" Clicked="OnFavoritesClicked" />
+                <ImageButton Source="profil.png" WidthRequest="28" HeightRequest="28" Clicked="OnProfileClicked" />
+            </HorizontalStackLayout>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>
